@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>ChipButt App Hub</title>
+
+  <style>
+    :root {
+      --bg: #070b12;
+      --panel: #101723;
+      --panel-soft: #151e2d;
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #f2f6ff;
+      --muted: #aeb8c8;
+      --blue: #2f81f7;
+      --blue-soft: rgba(47, 129, 247, 0.16);
+      --green: #3fb950;
+      --yellow: #d9b949;
+      --orange: #f97316;
+      --shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+      --radius: 22px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(47, 129, 247, 0.2), transparent 34rem),
+        radial-gradient(circle at bottom right, rgba(63, 185, 80, 0.12), transparent 34rem),
+        var(--bg);
+      color: var(--text);
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .page {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 42px 0 56px;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 28px;
+      align-items: center;
+      margin-bottom: 32px;
+    }
+
+    .hero-card {
+      background: linear-gradient(145deg, rgba(16, 23, 35, 0.96), rgba(14, 18, 27, 0.96));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 32px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      inset: auto -80px -120px auto;
+      width: 280px;
+      height: 280px;
+      background: var(--blue-soft);
+      border-radius: 50%;
+      filter: blur(4px);
+      pointer-events: none;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 11px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 18px;
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 14px var(--green);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2.3rem, 6vw, 5rem);
+      line-height: 0.96;
+      letter-spacing: -0.065em;
+    }
+
+    .hero-text {
+      max-width: 720px;
+      margin: 18px 0 0;
+      color: var(--muted);
+      font-size: 1.08rem;
+      line-height: 1.65;
+    }
+
+    .profile-panel {
+      min-width: 250px;
+      background: rgba(16, 23, 35, 0.8);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+
+    .avatar {
+      width: 108px;
+      height: 108px;
+      border-radius: 26px;
+      margin: 0 auto 16px;
+      background:
+        linear-gradient(90deg, transparent 0 26%, #bd83dc 26% 47%, transparent 47% 61%, #bd83dc 61% 82%, transparent 82%),
+        linear-gradient(180deg, #efefef 0 22%, transparent 22% 58%, #efefef 58%),
+        #efefef;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: inset 0 0 0 1px rgba(0,0,0,0.16);
+    }
+
+    .profile-panel h2 {
+      margin: 0 0 5px;
+      font-size: 1.2rem;
+    }
+
+    .profile-panel p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      margin: 26px 0 20px;
+    }
+
+    .toolbar h2 {
+      margin: 0;
+      font-size: 1.35rem;
+      letter-spacing: -0.02em;
+    }
+
+    .search {
+      width: min(420px, 100%);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      color: var(--text);
+      padding: 13px 15px;
+      font-size: 1rem;
+      outline: none;
+    }
+
+    .search::placeholder {
+      color: #7f8a9b;
+    }
+
+    .apps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .app-card {
+      display: flex;
+      flex-direction: column;
+      min-height: 235px;
+      padding: 22px;
+      background:
+        linear-gradient(145deg, rgba(21, 30, 45, 0.96), rgba(12, 17, 26, 0.96));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.24);
+      transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .app-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(47, 129, 247, 0.55);
+      background:
+        linear-gradient(145deg, rgba(26, 38, 58, 0.98), rgba(13, 19, 29, 0.98));
+    }
+
+    .app-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      align-items: flex-start;
+      margin-bottom: 18px;
+    }
+
+    .app-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-weight: 900;
+      font-size: 1.25rem;
+      border: 1px solid rgba(47, 129, 247, 0.28);
+    }
+
+    .tag {
+      padding: 6px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .app-card h3 {
+      margin: 0 0 9px;
+      font-size: 1.26rem;
+      letter-spacing: -0.02em;
+    }
+
+    .app-card p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.55;
+      font-size: 0.96rem;
+    }
+
+    .meta {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    .language {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .language-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--yellow);
+    }
+
+    .language-dot.html {
+      background: var(--orange);
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: auto;
+      padding-top: 22px;
+    }
+
+    .button {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 42px;
+      padding: 10px 12px;
+      border-radius: 13px;
+      font-weight: 700;
+      font-size: 0.93rem;
+      border: 1px solid var(--border);
+      transition: transform 150ms ease, background 150ms ease;
+    }
+
+    .button:hover {
+      transform: translateY(-1px);
+    }
+
+    .button.primary {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: white;
+    }
+
+    .button.secondary {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+    }
+
+    .footer {
+      margin-top: 30px;
+      color: var(--muted);
+      text-align: center;
+      font-size: 0.92rem;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @media (max-width: 980px) {
+      .hero {
+        grid-template-columns: 1fr;
+      }
+
+      .profile-panel {
+        display: none;
+      }
+
+      .apps-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page {
+        width: min(100% - 22px, 1180px);
+        padding-top: 18px;
+      }
+
+      .hero-card {
+        padding: 24px;
+      }
+
+      .apps-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .toolbar {
+        align-items: stretch;
+      }
+
+      .search {
+        width: 100%;
+      }
+
+      .buttons {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="page">
+    <section class="hero">
+      <div class="hero-card">
+        <div class="eyebrow">
+          <span class="status-dot"></span>
+          GitHub Pages App Launcher
+        </div>
+
+        <h1>ChipButt<br />App Hub</h1>
+
+        <p class="hero-text">
+          A single launch page for all active projects, prototypes, games, tools and live demos.
+          Use the cards below to open each app or jump straight to the GitHub repository.
+        </p>
+      </div>
+
+      <aside class="profile-panel">
+        <div class="avatar" aria-hidden="true"></div>
+        <h2>ChipButt</h2>
+        <p>Project dashboard</p>
+      </aside>
+    </section>
+
+    <section class="toolbar">
+      <h2>Live Projects</h2>
+      <input
+        id="searchInput"
+        class="search"
+        type="search"
+        placeholder="Search projects..."
+        aria-label="Search projects"
+      />
+    </section>
+
+    <section id="appsGrid" class="apps-grid"></section>
+
+    <p class="footer">
+      Add this as <strong>index.html</strong> inside your <strong>ChipButt.github.io</strong> repository.
+    </p>
+  </main>
+
+  <script>
+    const GITHUB_USER = "ChipButt";
+
+    const apps = [
+      {
+        name: "QueueProof Forms",
+        repo: "QueueProof-Forms",
+        description: "Offline-first event forms with Dropbox-ready exports.",
+        language: "JavaScript",
+        type: "Forms App",
+        icon: "QF"
+      },
+      {
+        name: "Sandbox",
+        repo: "Sandbox",
+        description: "General testing ground for quick builds, experiments and rough prototypes.",
+        language: "HTML",
+        type: "Testing",
+        icon: "SB"
+      },
+      {
+        name: "The Place In The Sun",
+        repo: "The-Place-In-The-Sun",
+        description: "The glorious island of Nassau game project.",
+        language: "JavaScript",
+        type: "Game",
+        icon: "PS"
+      },
+      {
+        name: "Knowledge Heist",
+        repo: "KnowledgeHeist",
+        description: "Quiz, puzzle or knowledge-based app project.",
+        language: "JavaScript",
+        type: "Game/App",
+        icon: "KH"
+      },
+      {
+        name: "Partners n Paws",
+        repo: "Partners-n-Paws",
+        description: "Pet-focused project space and app prototype.",
+        language: "JavaScript",
+        type: "App",
+        icon: "PP"
+      },
+      {
+        name: "The Wanted",
+        repo: "The-Wanted",
+        description: "Project page for The Wanted app or game.",
+        language: "JavaScript",
+        type: "Project",
+        icon: "TW"
+      },
+      {
+        name: "Portfolio",
+        repo: "Portfolio",
+        description: "Personal portfolio showcasing video editing projects and creative work.",
+        language: "HTML",
+        type: "Portfolio",
+        icon: "PF"
+      }
+    ];
+
+    const appsGrid = document.getElementById("appsGrid");
+    const searchInput = document.getElementById("searchInput");
+
+    function getPagesUrl(repo) {
+      return `https://${GITHUB_USER.toLowerCase()}.github.io/${repo}/`;
+    }
+
+    function getRepoUrl(repo) {
+      return `https://github.com/${GITHUB_USER}/${repo}`;
+    }
+
+    function renderApps(filterText = "") {
+      const query = filterText.trim().toLowerCase();
+
+      appsGrid.innerHTML = "";
+
+      apps
+        .filter(app => {
+          return (
+            app.name.toLowerCase().includes(query) ||
+            app.repo.toLowerCase().includes(query) ||
+            app.description.toLowerCase().includes(query) ||
+            app.type.toLowerCase().includes(query)
+          );
+        })
+        .forEach(app => {
+          const isHtml = app.language.toLowerCase() === "html";
+
+          const card = document.createElement("article");
+          card.className = "app-card";
+
+          card.innerHTML = `
+            <div class="app-top">
+              <div class="app-icon">${app.icon}</div>
+              <span class="tag">${app.type}</span>
+            </div>
+
+            <h3>${app.name}</h3>
+            <p>${app.description}</p>
+
+            <div class="meta">
+              <span class="language">
+                <span class="language-dot ${isHtml ? "html" : ""}"></span>
+                ${app.language}
+              </span>
+              <span>Repo: ${app.repo}</span>
+            </div>
+
+            <div class="buttons">
+              <a class="button primary" href="${getPagesUrl(app.repo)}" target="_blank" rel="noopener">
+                Open App
+              </a>
+              <a class="button secondary" href="${getRepoUrl(app.repo)}" target="_blank" rel="noopener">
+                GitHub Repo
+              </a>
+            </div>
+          `;
+
+          appsGrid.appendChild(card);
+        });
+
+      if (!appsGrid.children.length) {
+        appsGrid.innerHTML = `
+          <article class="app-card">
+            <h3>No projects found</h3>
+            <p>Try searching for a different project name.</p>
+          </article>
+        `;
+      }
+    }
+
+    searchInput.addEventListener("input", event => {
+      renderApps(event.target.value);
+    });
+
+    renderApps();
+  </script>
+</body>
+</html>
